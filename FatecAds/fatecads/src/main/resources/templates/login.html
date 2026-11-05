@@ -125,6 +125,7 @@
 
             <p class="mensagem erro" th:if="${param.error}">Login invalido</p>
             <p class="mensagem sucesso" th:if="${param.senhaRedefinida}">Senha redefinida com sucesso</p>
+            <p class="mensagem sucesso" th:if="${param.cadastro}">Cadastro concluído. Entre com seu usuário e senha.</p>
             <p class="mensagem sucesso" th:if="${param.logout}">Logout efetuado</p>
 
             <a class="voltar-home" th:href="@{/fatecads}">Voltar para home</a>

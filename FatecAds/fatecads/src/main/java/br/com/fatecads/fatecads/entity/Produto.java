@@ -30,6 +30,9 @@ public class Produto {
 
     private Double valorProduto;
 
+    @Column(nullable = false)
+    private Integer quantidadeDisponivel = 0;
+
     @Column(nullable = false, length = 10)
     private String unidadeProduto;
 

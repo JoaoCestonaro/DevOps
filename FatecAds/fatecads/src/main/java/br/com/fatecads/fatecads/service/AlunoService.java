@@ -36,4 +36,8 @@ public class AlunoService {
     public Aluno findById(Integer id){
         return alunoRepository.findById(id).orElse(null);
     }
+
+    public Aluno findByEmail(String email) {
+        return alunoRepository.findByEmailAluno(email).orElse(null);
+    }
 }

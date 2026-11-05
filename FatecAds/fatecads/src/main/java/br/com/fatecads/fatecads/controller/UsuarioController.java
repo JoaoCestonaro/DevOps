@@ -27,7 +27,10 @@ public class UsuarioController {
     @PostMapping("/salvar")
     public String salvar(@ModelAttribute Usuario usuario) {
         usuarioService.save(usuario);
-        return "redirect:/usuarios/listar";
+        boolean administrador = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+        return administrador ? "redirect:/usuarios/listar" : "redirect:/login?cadastro";
     }
 
     //Método para listar usuários

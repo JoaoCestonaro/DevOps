@@ -33,7 +33,9 @@ public class SecurityConfig {
                     "/css/**",
                     "/images/**",
                     "/usuarios/criar",
-                    "/usuarios/salvar"
+                    "/usuarios/salvar",
+                    "/home",
+                    "/homecliente"
                 ).permitAll()
 
                 // =========================
@@ -52,8 +54,25 @@ public class SecurityConfig {
                 // =========================
                 // HOME DO CLIENTE
                 // =========================
-                .requestMatchers("/homecliente")
+                .requestMatchers("/homecliente", "/homecliente.html")
+                .hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+
+                .requestMatchers("/homecliente/erro-pedido")
                 .hasAuthority("ROLE_USER")
+
+                // Vitrine e envio de pedidos para clientes autenticados
+                .requestMatchers("/produtos/catalogo", "/pedidos")
+                .hasAuthority("ROLE_USER")
+
+                .requestMatchers("/pedidos/**")
+                .hasAuthority("ROLE_ADMIN")
+
+                // Dados públicos do catálogo usados pela vitrine
+                .requestMatchers("/produtos/imagem/**")
+                .hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+
+                .requestMatchers("/produtos/**")
+                .hasAuthority("ROLE_ADMIN")
 
                 // =========================
                 // CRUDS - SOMENTE ADMIN
@@ -62,10 +81,8 @@ public class SecurityConfig {
                     "/usuarios/**",
                     "/professores/**",
                     "/alunos/**",
-                    "/produtos/**",
                     "/cursos/**",
-                    "/disciplinas/**",
-                    "/pedidos/**"
+                    "/disciplinas/**"
                 ).hasAuthority("ROLE_ADMIN")
 
                 // =========================

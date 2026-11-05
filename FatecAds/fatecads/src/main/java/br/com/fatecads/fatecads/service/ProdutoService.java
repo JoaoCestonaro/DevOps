@@ -16,7 +16,18 @@ public class ProdutoService {
 
     // Método para salvar um produto
     public Produto save(Produto produto) {
+        validarQuantidade(produto.getQuantidadeDisponivel());
+        if (produto.getValorProduto() == null || !Double.isFinite(produto.getValorProduto())
+                || produto.getValorProduto() <= 0) {
+            throw new IllegalArgumentException("O preço do produto deve ser maior que zero.");
+        }
         return produtoRepository.save(produto);
+    }
+
+    private void validarQuantidade(Integer quantidade) {
+        if (quantidade == null || quantidade < 0) {
+            throw new IllegalArgumentException("A quantidade disponível não pode ser negativa nem vazia.");
+        }
     }
 
     // Método para listar todos os produtos

@@ -43,6 +43,7 @@
         }
 
         input[type="text"],
+        input[type="number"],
         input[type="file"] {
             width: 100%;
             padding: 10px;
@@ -53,6 +54,7 @@
         }
 
         input[type="text"]:focus,
+        input[type="number"]:focus,
         input[type="file"]:focus {
             border-color: #3498db;
             outline: none;
@@ -129,12 +131,21 @@
                    placeholder="Digite a descrição do produto"
                    required>
 
-            <!-- Valor -->
-            <label>Valor do Produto:</label>
+            <label>Quantidade disponível em estoque:</label>
+            <input type="number"
+                   th:field="*{quantidadeDisponivel}"
+                   min="0"
+                   step="1"
+                   placeholder="Informe a quantidade disponível"
+                   required>
+            <small style="color:#c0392b" th:if="${erroEstoque}" th:text="${erroEstoque}"></small>
 
-            <input type="text"
+            <label>Preço do Produto:</label>
+            <input type="number"
                    th:field="*{valorProduto}"
-                   placeholder="Digite o valor do produto"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="Digite o preço do produto"
                    required>
 
             <!-- Unidade -->

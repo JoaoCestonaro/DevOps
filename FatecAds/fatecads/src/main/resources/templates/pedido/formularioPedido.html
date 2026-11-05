@@ -270,16 +270,18 @@
         <datalist id="listaProdutos">
 
             <option th:each="produto : ${produtos}"
+                    th:if="${produto.quantidadeDisponivel > 0}"
                     th:value="${produto.idProduto + ' - ' + produto.descricaoProduto}"
                     th:attr="data-preco=${produto.valorProduto},
-                             data-id=${produto.idProduto}">
+                             data-id=${produto.idProduto},
+                             data-estoque=${produto.quantidadeDisponivel}">
             </option>
 
         </datalist>
 
 
         <!-- IDENTIFICAÇÃO DO ALUNO -->
-        <div class="card">
+        <div class="card" th:if="${alunos != null}">
 
             <div class="titulo-secao">
                 I. Identificação do Aluno
@@ -469,6 +471,7 @@
 
 
             let preco = null;
+            let estoque = 0;
 
 
             options.forEach(opt => {
@@ -477,6 +480,7 @@
 
                     preco =
                         opt.getAttribute("data-preco");
+                    estoque = parseInt(opt.getAttribute("data-estoque"), 10);
 
                 }
 
@@ -500,13 +504,23 @@
             quantidade =
                 parseInt(quantidade);
 
+            const itemExistente = itens.find(item => item.produto.idProduto == produtoId);
+            const quantidadeNoPedido = (itemExistente ? itemExistente.quantidade : 0) + quantidade;
+            if (!Number.isInteger(quantidade) || quantidade < 1 || quantidadeNoPedido > estoque) {
+                alert(`Quantidade indisponível. Estoque atual: ${estoque}.`);
+                return;
+            }
+
 
             let subtotal =
                 quantidade * preco;
 
 
             // Adiciona o item
-            itens.push({
+            if (itemExistente) {
+                itemExistente.quantidade += quantidade;
+                itemExistente.subtotal = itemExistente.quantidade * itemExistente.preco;
+            } else itens.push({
 
                 produto: {
                     idProduto: produtoId
@@ -689,11 +703,11 @@
 
         function salvarPedido() {
 
-            let alunoInput =
-                document.getElementById("aluno").value;
+            const campoAluno = document.getElementById("aluno");
+            const alunoInput = campoAluno ? campoAluno.value : null;
 
 
-            if (!alunoInput) {
+            if (campoAluno && !alunoInput) {
 
                 alert(
                     "Selecione um aluno antes de salvar!"
@@ -713,18 +727,9 @@
             }
 
 
-            let alunoId =
-                alunoInput.split(" - ")[0];
-
-
-            let pedido = {
-
-                cliente: {
-                    idAluno: alunoId
-                },
-
-                itens: itens
-
+            const pedido = {
+                ...(alunoInput ? { aluno: { idAluno: alunoInput.split(" - ")[0] } } : {}),
+                itens
             };
 
 
@@ -743,9 +748,7 @@
             .then(res => {
 
                 if (!res.ok) {
-                    throw new Error(
-                        "Erro HTTP: " + res.status
-                    );
+                    return res.json().then(body => { throw new Error(body.erro || "Erro HTTP: " + res.status); });
                 }
 
                 return res.json();
@@ -762,15 +765,7 @@
 
             })
 
-            .catch(err => {
-
-                alert(
-                    "Erro ao salvar o pedido. Tente novamente."
-                );
-
-                console.error(err);
-
-            });
+            .catch(err => alert(err.message || "Erro ao salvar o pedido. Tente novamente."));
 
         }
 

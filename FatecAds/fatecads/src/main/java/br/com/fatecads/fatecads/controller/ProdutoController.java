@@ -30,18 +30,29 @@ public class ProdutoController {
     @Autowired
     private ProdutoService produtoService;
 
+    @org.springframework.web.bind.annotation.ExceptionHandler(IllegalArgumentException.class)
+    public String tratarErroDeValidacao(IllegalArgumentException erro, Model model) {
+        Produto produto = new Produto();
+        produto.setQuantidadeDisponivel(0);
+        model.addAttribute("produto", produto);
+        model.addAttribute("erroEstoque", erro.getMessage());
+        return "produto/formularioProduto";
+    }
+
     // Método para listar todos os produtos
     @GetMapping("/listar")
     public String listar(Model model) {
         List<Produto> produtos = produtoService.findAll();
         model.addAttribute("produtos", produtos);
-        return "produto/listarProduto";
+        return "produto/listarProdutos";
     }
 
     // Método para abrir o formulário de criação de produtos
     @GetMapping("/criar")
     public String criarForm(Model model) {
-        model.addAttribute("produto", new Produto());
+        Produto produto = new Produto();
+        produto.setQuantidadeDisponivel(0);
+        model.addAttribute("produto", produto);
         return "produto/formularioProduto";
     }
     
@@ -50,6 +61,10 @@ public class ProdutoController {
 public String salvar(
         @ModelAttribute Produto produto,
         @RequestParam(value = "imagem", required = false) MultipartFile imagem) throws IOException {
+
+    if (produto.getQuantidadeDisponivel() == null) {
+        produto.setQuantidadeDisponivel(0);
+    }
 
     // EDIÇÃO
     if (produto.getIdProduto() != null) {

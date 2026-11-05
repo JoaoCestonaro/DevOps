@@ -216,6 +216,12 @@
             transform: scale(1.08);
         }
 
+        .btn-adicionar:disabled {
+            background: #9aa4ad;
+            cursor: not-allowed;
+            transform: none;
+        }
+
         /* =========================
            CARRINHO
         ========================= */
@@ -442,9 +448,7 @@
 
     <div class="usuario">
 
-        <span>
-            Área do cliente
-        </span>
+        <span>Área do cliente</span>
 
         <form th:action="@{/logout}" method="post">
 
@@ -466,6 +470,10 @@
     ========================= -->
 
     <main class="produtos-area">
+
+        <p th:if="${pedidoErro}" class="produto-descricao" style="color:#c0392b" th:text="${pedidoErro}">
+            Não foi possível finalizar. Verifique o estoque disponível e tente novamente.
+        </p>
 
         <div class="titulo">
 
@@ -491,15 +499,16 @@
                 th:each="produto : ${produtos}"
             >
 
-                <div class="produto-imagem">
-
-                    Produto
-
+                <div class="produto-imagem" th:if="${produto.imagemProduto == null}">
+                    Sem imagem
                 </div>
-
+                <img class="produto-imagem"
+                     th:if="${produto.imagemProduto != null}"
+                     th:src="@{/produtos/imagem/{id}(id=${produto.idProduto})}"
+                     th:alt="${produto.descricaoProduto}">
 
                 <h3
-                    th:text="${produto.nomeProduto}"
+                    th:text="${produto.descricaoProduto}"
                 >
                     Nome do produto
                 </h3>
@@ -507,7 +516,7 @@
 
                 <p class="produto-descricao">
 
-                    Produto disponível para compra.
+                    <span th:text="${produto.quantidadeDisponivel > 0 ? 'Disponível: ' + produto.quantidadeDisponivel + ' ' + produto.unidadeProduto : 'Indisponível'}">Disponibilidade</span>
 
                 </p>
 
@@ -516,7 +525,7 @@
 
                     <span
                         class="preco"
-                        th:text="'R$ ' + ${#numbers.formatDecimal(produto.precoProduto, 1, 2)}"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(produto.valorProduto, 1, 2)}"
                     >
                         R$ 0,00
                     </span>
@@ -527,8 +536,10 @@
                         class="btn-adicionar"
 
                         th:data-id="${produto.idProduto}"
-                        th:data-nome="${produto.nomeProduto}"
-                        th:data-preco="${produto.precoProduto}"
+                        th:data-nome="${produto.descricaoProduto}"
+                        th:data-preco="${produto.valorProduto}"
+                        th:data-estoque="${produto.quantidadeDisponivel}"
+                        th:disabled="${produto.quantidadeDisponivel == 0}"
 
                         onclick="adicionarAoCarrinho(this)"
                     >
@@ -654,7 +665,10 @@
 
 
         if (produtoExistente) {
-
+            if (produtoExistente.quantidade >= produtoExistente.estoque) {
+                alert("Quantidade solicitada maior que o estoque disponível.");
+                return;
+            }
             produtoExistente.quantidade++;
 
         } else {
@@ -666,6 +680,8 @@
                 nome: nome,
 
                 preco: preco,
+
+                estoque: parseInt(botao.dataset.estoque, 10),
 
                 quantidade: 1
 
@@ -692,7 +708,10 @@
         );
 
         if (produto) {
-
+            if (produto.quantidade >= produto.estoque) {
+                alert("Quantidade solicitada maior que o estoque disponível.");
+                return;
+            }
             produto.quantidade++;
 
         }
@@ -806,6 +825,12 @@
 
             return;
 
+        }
+
+        const produtoSemEstoque = carrinho.find(produto => produto.quantidade > produto.estoque);
+        if (produtoSemEstoque) {
+            alert(`Estoque insuficiente para ${produtoSemEstoque.nome}. Disponível: ${produtoSemEstoque.estoque}.`);
+            return;
         }
 
 
@@ -945,14 +970,37 @@
         }
 
 
-        alert(
-            "Compra pronta para ser finalizada!"
-        );
+        const produtoSemEstoque = carrinho.find(produto => produto.quantidade > produto.estoque);
+        if (produtoSemEstoque) {
+            alert(`Estoque insuficiente para ${produtoSemEstoque.nome}. Disponível: ${produtoSemEstoque.estoque}.`);
+            return;
+        }
 
-        /*
-         * Aqui posteriormente podemos enviar
-         * o carrinho para o PedidoController.
-         */
+        const itens = carrinho.map(produto => ({
+            produto: { idProduto: Number(produto.id) },
+            quantidade: produto.quantidade
+        }));
+
+        fetch("/pedidos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ itens })
+        })
+        .then(async resposta => {
+            const corpo = await resposta.json();
+            if (!resposta.ok) throw new Error(corpo.erro || "Não foi possível concluir o pedido.");
+            alert("Pedido registrado com sucesso!");
+            carrinho = [];
+            atualizarCarrinho();
+            window.location.reload();
+        })
+        .catch(erro => {
+            const aviso = document.createElement("form");
+            aviso.method = "post";
+            aviso.action = "/homecliente/erro-pedido?mensagem=" + encodeURIComponent(erro.message);
+            document.body.appendChild(aviso);
+            aviso.submit();
+        });
 
     }
 

@@ -107,6 +107,8 @@
             <th>Valor</th>
             <th>Unidade</th>
             <th>Marca</th>
+            <th>Estoque</th>
+            <th>Imagem</th>
             <th colspan="2">Ações</th>
         </tr>
 
@@ -119,17 +121,13 @@
             <td th:text="${produto.unidadeProduto}"></td>
 
             <td th:text="${produto.marcaProduto}"></td>
+            <td th:text="${produto.quantidadeDisponivel}"></td>
 
             <td>
                 <img th:if="${produto.imagemProduto != null}"
-                th:src="@{/produtos/imagem/{id}(id=${produto.idProduto})}"
-                alt="Imagem do produto"
-                width="100"
-                height="100">
-                
-                <span th:if="${produto.imagemProduto == null}">
-                    Sem imagem
-                </span>
+                     th:src="@{/produtos/imagem/{id}(id=${produto.idProduto})}"
+                     alt="Imagem do produto" width="100" height="100">
+                <span th:if="${produto.imagemProduto == null}">Sem imagem</span>
             </td>
 
             <td>

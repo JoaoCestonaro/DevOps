@@ -166,7 +166,7 @@
                 <th>Preço Unit.</th>
                 <th>Subtotal</th>
                 <th>Total Pedido</th>
-                <th colspan="2">Ações</th>
+                <th>Ações</th>
             </tr>
         </thead>
 
@@ -175,7 +175,8 @@
             <th:block th:each="pedido : ${pedidos}">
 
                 <tr class="pedido"
-                    th:each="item : ${pedido.itens}">
+                    th:each="item : ${pedido.itens}"
+                    th:with="aluno=${pedido.aluno}, total=${pedido.totalPedido}">
 
                     <!-- ID do pedido -->
                     <td th:text="${pedido.idPedido}">
@@ -183,7 +184,7 @@
                     </td>
 
                     <!-- Aluno -->
-                    <td th:text="${pedido.cliente.nomeAluno}">
+                    <td th:text="${aluno.nomeAluno}">
                         Nome do aluno
                     </td>
 
@@ -227,16 +228,8 @@
 
                     <!-- Total do pedido -->
                     <td class="total"
-                        th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}">
+                        th:text="${#numbers.formatDecimal(total, 1, 2)}">
                         0,00
-                    </td>
-
-                    <!-- Editar -->
-                    <td>
-                        <a class="btn-editar"
-                           th:href="@{/pedidos/editar/{id}(id=${pedido.idPedido})}">
-                            Editar
-                        </a>
                     </td>
 
                     <!-- Excluir -->
