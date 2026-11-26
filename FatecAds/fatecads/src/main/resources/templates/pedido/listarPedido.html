@@ -160,6 +160,7 @@
             <tr>
                 <th>ID Pedido</th>
                 <th>Aluno</th>
+                <th>ID Produto</th>
                 <th>Produto</th>
                 <th>Imagem</th>
                 <th>Quantidade</th>
@@ -187,6 +188,9 @@
                     <td th:text="${aluno.nomeAluno}">
                         Nome do aluno
                     </td>
+
+                    <!-- ID do produto -->
+                    <td th:text="${item.produto.idProduto}">ID</td>
 
                     <!-- Produto -->
                     <td th:text="${item.produto.descricaoProduto}">
@@ -241,6 +245,10 @@
                         </a>
                     </td>
 
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(pedido.itens)}">
+                    <td colspan="10">Nenhum produto associado a este pedido.</td>
                 </tr>
 
             </th:block>

@@ -47,7 +47,7 @@ public class PedidoController {
 
     @PostMapping
     @ResponseBody
-    public Pedido salvarPedido(@RequestBody Pedido pedido) {
+    public java.util.Map<String, Object> salvarPedido(@RequestBody Pedido pedido) {
         org.springframework.security.core.Authentication autenticacao =
                 org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         if (autenticacao != null && autenticacao.getAuthorities().stream()
@@ -67,7 +67,11 @@ public class PedidoController {
             pedido.setAluno(alunoRepository.findById(alunoId)
                     .orElseThrow(() -> new IllegalArgumentException("Aluno não encontrado.")));
         }
-        return pedidoService.salvarPedido(pedido);
+        Pedido pedidoSalvo = pedidoService.salvarPedido(pedido);
+        return java.util.Map.of(
+                "idPedido", pedidoSalvo.getIdPedido(),
+                "dataPedido", pedidoSalvo.getDataPedido(),
+                "totalPedido", pedidoSalvo.getTotalPedido());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

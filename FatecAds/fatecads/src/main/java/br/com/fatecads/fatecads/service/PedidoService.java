@@ -23,8 +23,21 @@ public class PedidoService {
     @Autowired
     private ProdutoRepository produtoRepository;
 
+    @Transactional(readOnly = true)
     public java.util.List<Pedido> findAll() {
-        return pedidoRepository.findAll();
+        java.util.List<Pedido> pedidos = pedidoRepository.findAllComItens();
+        for (Pedido pedido : pedidos) {
+            if (pedido.getItens() == null) {
+                continue;
+            }
+            for (ItemDoPedido item : pedido.getItens()) {
+                Produto produto = item.getProduto();
+                if (produto != null) {
+                    produto.getImagemProduto();
+                }
+            }
+        }
+        return pedidos;
     }
 
     public void deleteById(Integer id) {
